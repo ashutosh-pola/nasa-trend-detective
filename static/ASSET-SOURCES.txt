@@ -1,0 +1,9 @@
+UAE Nation Brand “7 Lines” symbol
+Source artwork: official UAE Nation Brand logo guidelines, page 1.01.
+https://www.nationbrand.ae/assets/frontend/dist/pdf/TheEmirates_LogoGuidelines.pdf
+The asset is a high-resolution crop of the official artwork with its white page background removed; the symbol's shape and colors are preserved.
+
+Emirate boundary geometry
+Source: geoBoundaries, ARE ADM1 (2017), simplified GeoJSON; source data OpenStreetMap / Wambacher.
+https://www.geoboundaries.org/api/current/gbOpen/ARE/ADM1/
+License: Open Data Commons Open Database License 1.0.
