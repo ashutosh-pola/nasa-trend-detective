@@ -167,14 +167,19 @@
     #sectorImpactBrief summary::-webkit-details-marker { display: none; }
     #sectorImpactBrief summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
     #sectorImpactBrief summary:hover #sectorImpactTitle { color: var(--teal) !important; }
-    #sectorImpactBrief .brief-bullets { margin-top: 5px; padding-left: 17px; list-style: disc; }
-    #sectorImpactBrief .brief-bullets li + li { margin-top: 5px; }
-    #sectorImpactBrief .brief-bullets li::marker { color: var(--teal); }
+    #sectorImpactBrief .brief-bullets { margin-top: 8px; padding-left: 18px; list-style: disc; }
+    #sectorImpactBrief .brief-bullets li { line-height: 1.55; color: #2e444a; }
+    #sectorImpactBrief .brief-bullets li + li { margin-top: 8px; }
+    #sectorImpactBrief .brief-bullets li::marker { color: var(--teal); font-size: 1.1em; }
+    #sectorImpactBrief .brief-bullets strong { color: var(--ink); font-weight: 650; }
     #sectorImpactBrief .brief-close { display: none; }
     #sectorImpactBrief[open] .brief-open { display: none; }
     #sectorImpactBrief[open] .brief-close { display: inline; }
     #sectorImpactBrief[open] .brief-chevron { transform: rotate(180deg); }
     #sectorImpactBrief .brief-chevron { transition: transform .15s ease; }
+    #sectorImpactBrief.brief-locked-open summary { cursor: default !important; }
+    #sectorImpactBrief.brief-locked-open summary:hover #sectorImpactTitle { color: inherit !important; }
+    #sectorImpactBrief.brief-locked-open .brief-disclosure { display: none !important; }
     #diagSynthesis { border-radius: 5px !important; padding: 13px 15px !important; }
     .eyebrow { color: var(--teal); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
     @media (max-width: 1100px) {
@@ -502,13 +507,24 @@
           </span>
         </summary>
         <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h4 class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Physical consequence</h4>
-            <ul class="brief-bullets text-xs leading-relaxed text-slate-700"><li id="sectorTrendSummary">Updating with the selected analysis.</li><li id="sectorPhysicalConsequence">Loading the site-specific consequence.</li></ul>
+          <div class="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+            <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+              Physical consequence
+            </h4>
+            <ul id="sectorConsequenceList" class="brief-bullets text-xs leading-relaxed text-slate-700">
+              <li id="sectorTrendSummary">Updating with the selected analysis.</li>
+              <li id="sectorPhysicalConsequence">Loading the site-specific consequence.</li>
+            </ul>
           </div>
-          <div>
-            <h4 class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Recommended adaptation action</h4>
-            <ul class="brief-bullets text-xs leading-relaxed text-slate-700"><li id="sectorAdaptationAction">Updating with the selected analysis.</li></ul>
+          <div class="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+            <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+              Recommended adaptation action
+            </h4>
+            <ul id="sectorActionList" class="brief-bullets text-xs leading-relaxed text-slate-700">
+              <li id="sectorAdaptationAction">Updating with the selected analysis.</li>
+            </ul>
           </div>
         </div>
       </details>
@@ -607,7 +623,16 @@
       document.getElementById("researchHeading").hidden = isPublic;
       document.getElementById("termKey").hidden = isPublic;
       document.getElementById("diagSynthesis").hidden = isPublic;
-      document.getElementById("sectorImpactBrief").open = isPublic;
+      const sectorBrief = document.getElementById("sectorImpactBrief");
+      if (sectorBrief) {
+        if (isPublic) {
+          sectorBrief.open = true;
+          sectorBrief.classList.add("brief-locked-open");
+        } else {
+          sectorBrief.classList.remove("brief-locked-open");
+          sectorBrief.open = false;
+        }
+      }
       audienceButtons.forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.audienceView === view));
       });
@@ -622,6 +647,23 @@
       }
     }
 
+    const sectorBriefEl = document.getElementById("sectorImpactBrief");
+    if (sectorBriefEl) {
+      const sectorSummaryEl = sectorBriefEl.querySelector("summary");
+      if (sectorSummaryEl) {
+        sectorSummaryEl.addEventListener("click", (event) => {
+          if (audienceView === "public") {
+            event.preventDefault();
+          }
+        });
+      }
+      sectorBriefEl.addEventListener("toggle", () => {
+        if (audienceView === "public" && !sectorBriefEl.open) {
+          sectorBriefEl.open = true;
+        }
+      });
+    }
+
     audienceButtons.forEach(button => {
       button.addEventListener("click", () => setAudienceView(button.dataset.audienceView));
     });
@@ -634,45 +676,91 @@
       const isWarming = p.slope_per_decade > 0;
       const direction = isWarming ? "upward" : "downward";
       const seasonLabel = state.season === "Winter" ? "winter" : state.season === "Summer" ? "summer" : "annual";
-      const rate = `${Math.abs(p.slope_per_decade).toFixed(3)} ${meta.unit} per decade`;
-      const signal = p.is_significant
-        ? `A statistically detectable ${direction} trend of ${rate} is estimated for ${siteName} (${firstYear}–${lastYear}, ${seasonLabel} data). It describes the NASA gridded estimate; it does not establish a cause or a site-level measurement.`
-        : `No clear linear trend is detected (p ≥ 0.05). Infrastructure planners should plan for year-to-year weather variability rather than assume a steady linear shift. This analysis does not quantify extreme-event frequency or severity.`;
+      const rateSign = p.slope_per_decade >= 0 ? "+" : "";
+      const rateStr = `${rateSign}${p.slope_per_decade.toFixed(3)} ${meta.unit} per decade`;
 
-      let consequence;
-      let action;
+      let consequences = [];
+      let actions = [];
+
+      // 1. Observed Signal bullet
+      if (p.is_significant) {
+        consequences.push(`<strong>Observed Trend Signal:</strong> Statistically detectable ${direction} shift of <strong>${rateStr}</strong> across ${siteName} (${firstYear}–${lastYear}, ${seasonLabel} series).`);
+      } else {
+        consequences.push(`<strong>No Steady Trend:</strong> No statistically significant linear trend detected (p = ${p.linear_p_value < 0.001 ? p.linear_p_value.toExponential(2) : p.linear_p_value.toFixed(3)} ≥ 0.05). Interannual weather variability dominates.`);
+      }
+
+      // 2. Physical consequences & model scope bullets
       if (state.variable === "T2M" || state.variable === "T2M_MAX") {
         if (isInland) {
-          consequence = `In the inland ${state.primary_loc === "Al_Ain" ? "oasis" : "desert oasis"} setting, sustained warming can increase crop evapotranspiration demand. Air temperature alone does not measure crop water use, irrigation demand, or groundwater stress.`;
-          action = "Pair local weather with crop evapotranspiration estimates, soil-moisture checks, and aquifer levels before adjusting irrigation schedules or groundwater allocations.";
+          consequences.push(`<strong>Thermal Evaporative Stress:</strong> Elevated ambient heat accelerates crop evapotranspiration and soil moisture depletion in the inland ${state.primary_loc === "Al_Ain" ? "oasis" : "desert oasis"} setting.`);
+          consequences.push(`<strong>Boundary &amp; Scope:</strong> NASA 0.5° ambient air temperature does not directly measure groundwater drawdown, irrigation demand, or root-zone water stress.`);
+          actions.push(`<strong>Recalibrate Irrigation Schedules:</strong> Adjust watering volumes and groundwater extraction against crop evapotranspiration models rather than fixed seasonal timers.`);
+          actions.push(`<strong>Telemetry Cross-Checks:</strong> Pair local weather swings with dedicated monitoring boreholes, soil moisture sensors, and aquifer level logs.`);
+          actions.push(`<strong>Crop Canopy Protection:</strong> Deploy thermal shade nets and evaluate drought-resilient cultivars for exposed agricultural zones.`);
         } else {
-          consequence = `For this coastal or urban site, sustained warming can add pressure to peak-summer cooling and heat-exposed infrastructure. The NASA estimate does not measure grid load or workplace heat exposure.`;
-          action = "Use local summer temperature records to stress-test peak cooling demand and equipment; combine them with utility load data and workplace heat-safety monitoring before sizing upgrades.";
+          consequences.push(`<strong>Cooling Infrastructure Load:</strong> Sustained warming intensifies peak-summer electrical demand on building chillers, district cooling networks, and power substations.`);
+          consequences.push(`<strong>Boundary &amp; Scope:</strong> Gridded satellite reanalysis measures regional ambient air; it does not reflect micro-urban heat islands, street canyons, or indoor exposure.`);
+          actions.push(`<strong>Cooling Equipment Stress-Testing:</strong> Benchmark chiller installations, building HVAC, and electrical transformers against rising summer peak temperatures.`);
+          actions.push(`<strong>Workplace Heat-Safety Triggers:</strong> Synchronize outdoor labor shifts and mandatory recovery breaks with real-time ambient heat and wet-bulb thresholds.`);
+          actions.push(`<strong>Substation Load Telemetry:</strong> Combine NASA decadal warming curves with municipal utility load logs before sizing capital capacity expansions.`);
         }
       } else if (state.variable === "T2M_MIN") {
-        consequence = `Changes in nighttime low temperatures can affect overnight cooling needs and recovery from daytime heat. The gridded air-temperature estimate does not measure indoor conditions or electricity use.`;
-        action = "Include local nighttime minimums in building-cooling and heat-health planning, alongside indoor temperature and utility-demand records.";
+        consequences.push(`<strong>Loss of Nocturnal Relief:</strong> Rising nighttime low temperatures hinder structural building cooldown and reduce biological recovery from peak daytime heat.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> Gridded estimates reflect outdoor free-air minimums; they do not capture nocturnal heat trapped in concrete structures or unconditioned indoor spaces.`);
+        actions.push(`<strong>24/7 HVAC Thermal Modeling:</strong> Model commercial building cooling for continuous round-the-clock thermal loads rather than relying on nocturnal dissipation.`);
+        actions.push(`<strong>Cumulative Heat Advisories:</strong> Update public health guidelines for prolonged cumulative nocturnal heat stress during summer heatwaves.`);
+        actions.push(`<strong>Passive Envelope Cooling:</strong> Prioritize high-albedo roof coatings and night-flush ventilation strategies in urban building codes.`);
       } else if (state.variable === "RH2M" && isCoastal && state.season === "Winter") {
-        consequence = `Winter humidity at this coastal site can help identify conditions associated with fog, but relative humidity alone cannot confirm fog or predict visibility.`;
-        action = "Use humidity as one watch variable alongside dew point, wind, and visibility sensors to support road or transport fog alerts.";
+        consequences.push(`<strong>Coastal Fog Catalyst:</strong> Elevated winter surface moisture in coastal zones provides favorable conditions for dense radiation fog during cool, calm nights.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> Surface relative humidity indicates moisture saturation; it cannot confirm fog events or quantify visibility reduction without dew point depression.`);
+        actions.push(`<strong>Multi-Sensor Transport Alerts:</strong> Fuse satellite humidity data with automated weather sensors, dew-point telemetry, and road visibility sensors for transport warnings.`);
+        actions.push(`<strong>Corrosion &amp; Asset Care:</strong> Schedule proactive insulator washing and anti-corrosion treatments at coastal energy and marine facilities.`);
+        actions.push(`<strong>Dynamic Traffic Management:</strong> Establish highway speed-management triggers and airport runway advisories based on low-visibility monitoring.`);
       } else if (state.variable === "RH2M") {
-        consequence = `Humidity changes affect how people experience heat, but relative humidity alone is not a heat-stress measurement and does not establish fog risk.`;
-        action = "Pair humidity with air temperature and a locally approved heat-stress measure, such as wet-bulb globe temperature, when setting worker-safety triggers.";
+        consequences.push(`<strong>Apparent Thermal Load:</strong> Ambient moisture significantly impairs sweat evaporation efficiency, sharply amplifying perceived heat index and human heat strain.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> Relative humidity measures air moisture; it is not a standalone heat-stroke metric without air temperature and solar radiation.`);
+        actions.push(`<strong>WBGT Occupational Safety:</strong> Implement Wet-Bulb Globe Temperature (WBGT) sensors to regulate labor rest regimes instead of relying solely on dry-bulb temperature.`);
+        actions.push(`<strong>Dehumidification Optimization:</strong> Tune building air handling units for dedicated latent-heat dehumidification without excessive overcooling.`);
+        actions.push(`<strong>Conditioned Recovery Shelters:</strong> Ensure worker recovery stations are equipped with active moisture-reduction and air-circulation systems.`);
       } else if (state.variable === "PRECTOTCORR" && isInland) {
-        consequence = `Rainfall patterns matter for water planning in the inland ${state.primary_loc === "Al_Ain" ? "oasis" : "Liwa Oasis"} area, but this precipitation estimate alone cannot show aquifer recharge or irrigation demand.`;
-        action = "Compare rainfall with measured groundwater levels, withdrawals, and irrigation records; do not treat a rainfall trend as a direct estimate of recharge.";
+        consequences.push(`<strong>Episodic Arid Hydrology:</strong> Precipitation in the inland ${state.primary_loc === "Al_Ain" ? "oasis" : "Liwa Oasis"} zone is sporadic; natural year-to-year swings overwhelmingly dominate.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> Gridded rainfall estimates show macro precipitation totals; they do not measure localized surface runoff or sub-surface infiltration.`);
+        actions.push(`<strong>Groundwater Recharge Verification:</strong> Validate storm events against local water-table recharge telemetry; do not assume surface rainfall equals aquifer replenishment.`);
+        actions.push(`<strong>Ephemeral Runoff Capture:</strong> Maintain check dams, wadi retention basins, and swales to maximize retention during rare heavy storm events.`);
+        actions.push(`<strong>Conservative Water Budgeting:</strong> Maintain groundwater withdrawal quotas independent of occasional high-rainfall years.`);
       } else if (state.variable === "PRECTOTCORR") {
-        consequence = `This precipitation series summarizes broad rainfall patterns, but it does not resolve short-duration downpours or determine local flood risk.`;
-        action = "Use local high-frequency rainfall, tide, and drainage records to review stormwater capacity; do not size flood infrastructure from this trend alone.";
+        consequences.push(`<strong>Convective Storm Dynamics:</strong> Arid rainfall is characterized by short, intense convective bursts that test stormwater drainage capacity.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> Monthly reanalysis totals cannot resolve sub-hourly cloudburst intensity or localized street pooling.`);
+        actions.push(`<strong>High-Frequency Storm Audits:</strong> Benchmark urban culverts, pumping stations, and stormwater mains against sub-hourly precipitation gauges.`);
+        actions.push(`<strong>Pre-Season Drainage Maintenance:</strong> Clean coastal outfalls, drainage grates, and retention lagoons ahead of seasonal convective weather windows.`);
+        actions.push(`<strong>Radar Nowcasting Mobilization:</strong> Anchor municipal flood-control mobilization to live radar nowcasting rather than long-term trend models.`);
       } else {
-        consequence = `Surface solar irradiance is relevant to the sunlight available to photovoltaic systems. This series does not separate cloud effects from aerosol or dust attenuation, and it does not measure plant output.`;
-        action = "Compare the NASA series with on-site irradiance and PV-generation records; use verified performance losses to guide maintenance and yield planning.";
+        consequences.push(`<strong>Solar Yield Implications:</strong> Surface shortwave irradiance dictates photovoltaic (PV) generation efficiency and solar thermal collection.`);
+        consequences.push(`<strong>Boundary &amp; Scope:</strong> All-sky irradiance incorporates cloud cover and aerosols; it does not isolate airborne dust deposition or panel soiling rates.`);
+        actions.push(`<strong>Ground Pyranometer Audits:</strong> Reconcile satellite irradiance estimates with on-site pyranometers and inverter yield telemetry.`);
+        actions.push(`<strong>Automated Soiling Maintenance:</strong> Adjust robotic cleaning frequencies based on local particulate matter (PM10) and aerosol optical depth.`);
+        actions.push(`<strong>Grid Dispatch Integration:</strong> Incorporate observed seasonal solar variability into grid battery storage reserves and dispatch curves.`);
       }
 
       document.getElementById("sectorImpactContext").textContent = `${siteName} · ${meta.name} · ${seasonLabel} · ${firstYear}–${lastYear}`;
-      document.getElementById("sectorTrendSummary").textContent = signal;
-      document.getElementById("sectorPhysicalConsequence").textContent = consequence;
-      document.getElementById("sectorAdaptationAction").textContent = action;
+
+      const consList = document.getElementById("sectorConsequenceList");
+      if (consList) {
+        consList.innerHTML = consequences.map(item => `<li>${item}</li>`).join("");
+      } else {
+        const legacySummary = document.getElementById("sectorTrendSummary");
+        const legacyConsequence = document.getElementById("sectorPhysicalConsequence");
+        if (legacySummary) legacySummary.innerHTML = consequences[0] || "";
+        if (legacyConsequence) legacyConsequence.innerHTML = consequences.slice(1).join(" ") || "";
+      }
+
+      const actList = document.getElementById("sectorActionList");
+      if (actList) {
+        actList.innerHTML = actions.map(item => `<li>${item}</li>`).join("");
+      } else {
+        const legacyAction = document.getElementById("sectorAdaptationAction");
+        if (legacyAction) legacyAction.innerHTML = actions.join(" ");
+      }
     }
 
     const EMIRATE_SITE = {
