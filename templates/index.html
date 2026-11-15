@@ -183,37 +183,284 @@
     #diagSynthesis { border-radius: 5px !important; padding: 13px 15px !important; }
     .eyebrow { color: var(--teal); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
     @media (max-width: 1100px) {
-      header { flex-wrap: wrap; }
+      header { flex-wrap: wrap; padding: 12px 20px !important; gap: 12px !important; }
       header > div:nth-child(2) { display: none; }
       main { overflow: visible !important; }
       #controlMapStack { grid-column: span 4 !important; }
-      #impactHero { grid-column: span 12 !important; }
-      #trendPanel { grid-column: span 8 !important; min-height: 650px; }
+      #impactHero { grid-column: span 12 !important; min-height: 180px; gap: 20px; padding: 20px 24px; }
+      .hero-reading { transform: none !important; min-width: 240px; padding-left: 20px; }
+      .hero-brandmark { transform: none !important; min-width: 110px; flex: 0 0 auto; }
+      .hero-brandmark img { width: clamp(90px, 11vw, 130px); }
+      #trendPanel { grid-column: span 8 !important; min-height: 600px; }
       #regionalRanking { grid-column: span 12 !important; min-height: 0 !important; }
-      #impactHero { min-height: 210px; }
     }
+
+    @media (max-width: 768px) {
+      #trendPanel { min-height: 0; }
+    }
+
     @media (max-width: 700px) {
-      header { padding: 14px 16px !important; gap: 10px; }
-      header > div:first-child { min-width: 0; }
-      header > div:first-child > span:last-child { display: none; }
-      header > div:last-child { justify-content: flex-start; }
-      main { display: flex !important; flex-direction: column; padding: 12px !important; gap: 11px !important; }
-      #impactHero { min-height: 0; align-items: flex-start; flex-direction: column; gap: 18px; padding: 23px 21px; }
-      .hero-reading { min-width: 0; border-left: 0; border-top: 1px solid rgba(206,232,224,.22); padding: 15px 0 0; width: 100%; transform: none; }
-      .hero-brandmark { position: absolute; top: 18px; right: 18px; width: 58px; flex-basis: 58px; margin: 0; transform: none; }
-      .hero-copy { flex: initial; max-width: none; padding-right: 72px; }
-      #heroRate { font-size: 34px; }
+      /* Header & Navigation */
+      header {
+        flex-direction: column;
+        align-items: stretch !important;
+        padding: 12px 14px !important;
+        gap: 8px !important;
+        min-height: auto;
+      }
+      header > div:first-child {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header > div:first-child > * { margin-left: 0 !important; }
+      header > div:first-child > span:first-child { font-size: 16px !important; }
+      header > div:first-child > span:nth-child(2) { display: none !important; }
+      header > div:first-child > span:last-child { display: none !important; }
+      header > div:last-child {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px !important;
+        justify-content: flex-start;
+      }
+      header > div:last-child > * { margin-left: 0 !important; }
+      header > div:last-child > span {
+        width: 100%;
+        display: block;
+        margin-bottom: 2px;
+        font-size: 10px !important;
+        letter-spacing: .08em;
+      }
+      header button {
+        flex: 1 1 auto;
+        min-height: 32px;
+        padding: 6px 9px !important;
+        font-size: 11px !important;
+        text-align: center;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Main container & layout stack */
+      body, html { overflow-x: hidden !important; width: 100%; }
+      main {
+        display: flex !important;
+        flex-direction: column;
+        padding: 10px 10px 24px !important;
+        gap: 12px !important;
+        overflow-x: hidden !important;
+        width: 100%;
+      }
+
+      /* Hero Section Sizing & Styling */
+      #impactHero {
+        order: 0;
+        min-height: 0;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 14px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 6px;
+      }
+      .hero-copy {
+        flex: initial;
+        width: 100%;
+        max-width: none;
+        padding-right: 70px;
+        position: relative;
+        z-index: 1;
+      }
+      #impactHero .eyebrow {
+        font-size: 8.5px;
+        letter-spacing: .12em;
+        line-height: 1.25;
+      }
+      #heroTitle {
+        font-size: clamp(19px, 5.2vw, 23px);
+        line-height: 1.16;
+        font-weight: 700;
+        margin: 4px 0 5px;
+        word-break: break-word;
+      }
+      #heroDescription {
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: #cfdedf;
+        max-width: 100%;
+      }
+
+      /* Hero Brandmark (UAE Graphic) - Prevent overlap */
+      .hero-brandmark {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 40px;
+        max-width: 40px;
+        flex-basis: auto;
+        margin: 0;
+        transform: none;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.88;
+      }
+      .hero-brandmark img {
+        width: 100%;
+        max-width: 40px;
+        height: auto;
+        display: block;
+        object-fit: contain;
+      }
+
+      /* Hero Reading & Metric */
+      .hero-reading {
+        min-width: 0;
+        width: 100%;
+        border-left: 0;
+        border-top: 1px solid rgba(206, 232, 224, .18);
+        padding: 9px 0 0;
+        margin-top: 2px;
+        transform: none;
+        position: relative;
+        z-index: 1;
+      }
+      #heroRateLabel {
+        font-size: 8.5px;
+        letter-spacing: .12em;
+      }
+      #heroRate {
+        font-size: 28px;
+        line-height: 1.1;
+        font-weight: 700;
+      }
+      #heroUnit {
+        font-size: 11px;
+      }
+      #heroMeta {
+        font-size: 9.5px;
+        margin-top: 3px;
+        color: #b7c8ca;
+      }
+      #heroJump {
+        font-size: 10.5px;
+        margin-top: 6px;
+      }
+      .audience-switch {
+        margin-top: 8px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .audience-switch button {
+        padding: 5px 9px;
+        font-size: 10.5px;
+      }
+
+      /* Dashboard Controls */
       #controlMapStack { display: contents; }
-      #dashboard { order: 1; align-self: stretch; height: auto !important; }
+      #dashboard {
+        order: 1;
+        align-self: stretch;
+        width: 100%;
+        height: auto !important;
+        padding: 14px !important;
+      }
       #dashboardControls { display: block; }
-      #impactHero { order: 0; }
-      #trendPanel { order: 2; min-height: 0; padding: 17px !important; }
-      #regionalMap { order: 3; min-height: 0; flex: 0 0 auto; }
-      #regionalRanking { order: 4; padding: 17px !important; }
-      #trendPanel > div.flex-1.relative { height: clamp(300px, 42vh, 430px) !important; min-height: 300px !important; }
-      #trendChart { min-height: 300px; }
-      #chartTitle { font-size: 18px !important; }
+      #seasonPills { display: flex; width: 100%; gap: 3px; }
+      #seasonPills button {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 2px !important;
+        font-size: 11px !important;
+        text-align: center;
+      }
+
+      /* Trend & Chart Panel */
+      #trendPanel {
+        order: 2;
+        width: 100%;
+        min-height: 0;
+        padding: 14px !important;
+      }
+      #trendPanel > div:first-child {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #chartTitle { font-size: 17px !important; }
+      #chartSubtitle { font-size: 10.5px !important; margin-top: 2px; }
+      #trendStatusPill { font-size: 8.5px !important; padding: 2px 6px !important; }
+      #trendPanel > div.flex-1.relative {
+        height: 310px !important;
+        min-height: 270px !important;
+        max-height: 400px;
+        width: 100%;
+      }
+      #trendChart {
+        width: 100% !important;
+        min-height: 270px !important;
+      }
+
+      /* Summary Cards & Diagnostic Metrics */
+      #publicSummary {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      #technicalMetrics {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .plain-card, .metric-card {
+        min-height: auto;
+        padding: 10px 12px !important;
+      }
       .term-key dl { grid-template-columns: 1fr; }
+
+      /* Sector Impact Brief */
+      #sectorImpactBrief summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      #sectorImpactBrief summary > span:last-child {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Regional Map & Ranking */
+      #regionalMap {
+        order: 3;
+        width: 100%;
+        min-height: 0;
+        padding: 14px !important;
+        flex: 0 0 auto;
+      }
+      .site-map svg {
+        width: 100%;
+        height: auto;
+        max-height: 210px;
+      }
+      #regionalRanking {
+        order: 4;
+        width: 100%;
+        min-height: 0 !important;
+        padding: 14px !important;
+      }
+    }
+
+    /* Small mobile screens (phones): hide decorative brandmark completely for maximum text space and zero overlap */
+    @media (max-width: 520px) {
+      .hero-brandmark { display: none !important; }
+      .hero-copy { padding-right: 0 !important; }
+      #heroTitle { font-size: 20px; line-height: 1.18; }
+      header button { font-size: 10.5px !important; padding: 5px 8px !important; }
     }
   </style>
 </head>
@@ -1153,6 +1400,13 @@
         end_year: DATA_END_YEAR
       };
       fetchAnalysis();
+    });
+
+    // Window resize handler for responsive chart
+    window.addEventListener("resize", () => {
+      if (typeof Plotly !== "undefined" && document.getElementById("trendChart")) {
+        Plotly.Plots.resize("trendChart");
+      }
     });
 
     // Initial load
